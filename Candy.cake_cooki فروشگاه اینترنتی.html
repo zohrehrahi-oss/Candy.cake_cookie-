@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Candy.cake_cookie | فروشگاه اینترنتی</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Tahoma', 'Segoe UI', sans-serif; background: #f5f5f5; color: #2c2c2c; line-height: 1.5; padding: 12px; padding-bottom: 75px; }
+        .container { max-width: 100%; margin: 0 auto; }
+        .header { background: linear-gradient(135deg, #2d5a3b, #1e3c2c); color: white; text-align: center; padding: 20px; border-radius: 20px; margin-bottom: 15px; }
+        .header h1 { font-size: 1.6rem; }
+        .top-buttons { display: flex; justify-content: center; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+        .top-btn { background: #8b5e3c; color: white; padding: 8px 16px; border-radius: 30px; text-decoration: none; font-weight: bold; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px; }
+        .channel-btn { background: #25a85b; }
+        .bottom-nav { position: fixed; bottom: 0; right: 0; left: 0; background: white; display: flex; justify-content: space-around; padding: 8px 8px; box-shadow: 0 -4px 15px rgba(0,0,0,0.1); z-index: 100; flex-wrap: wrap; }
+        .nav-item { text-align: center; cursor: pointer; padding: 6px 10px; border-radius: 30px; font-weight: bold; color: #888; font-size: 0.75rem; }
+        .nav-item.active { background: #2d5a3b; color: white; }
+        .cart-icon { position: relative; }
+        .cart-count { position: absolute; top: -6px; right: -6px; background: #e74c3c; color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; display: flex; align-items: center; justify-content: center; }
+        .page { display: none; }
+        .page.active { display: block; }
+        .categories-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-top: 15px; }
+        .category-card { background: white; border-radius: 16px; padding: 18px 10px; text-align: center; cursor: pointer; transition: 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .category-card h3 { font-size: 1rem; }
+        .search-box { margin-bottom: 15px; }
+        .search-input { width: 100%; padding: 12px; border-radius: 50px; border: 1px solid #ddd; font-size: 0.9rem; background: white; }
+        .search-results { background: white; border-radius: 16px; overflow: hidden; }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-top: 15px; }
+        .product-card { background: white; border-radius: 16px; padding: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .product-name { font-size: 0.9rem; font-weight: bold; margin-bottom: 6px; }
+        .product-weight { color: #888; font-size: 0.7rem; margin-bottom: 6px; }
+        .product-price { font-size: 1rem; font-weight: bold; color: #2d5a3b; margin: 8px 0; }
+        .add-to-cart { background: #2d5a3b; color: white; border: none; padding: 8px; width: 100%; border-radius: 12px; cursor: pointer; font-weight: bold; font-size: 0.8rem; }
+        .cart-items { background: white; border-radius: 16px; padding: 15px; margin-bottom: 15px; }
+        .cart-item { display: flex; flex-direction: column; padding: 10px 0; border-bottom: 1px solid #eee; gap: 8px; }
+        .cart-item-info { width: 100%; }
+        .cart-item-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
+        .qty-btn { background: #2d5a3b; color: white; border: none; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 1rem; }
+        .item-qty { font-weight: bold; min-width: 30px; text-align: center; }
+        .item-total { font-weight: bold; color: #2d5a3b; }
+        .remove-item { background: #e74c3c; color: white; border: none; padding: 4px 10px; border-radius: 20px; cursor: pointer; font-size: 0.7rem; }
+        .cart-total { font-size: 1.1rem; font-weight: bold; text-align: left; padding: 12px 0; border-top: 2px solid #eee; margin-top: 10px; }
+        .user-form { background: white; border-radius: 16px; padding: 20px; margin-bottom: 15px; text-align: center; }
+        .user-form input { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ddd; border-radius: 12px; font-size: 0.9rem; text-align: center; }
+        .user-form button { background: #2d5a3b; color: white; padding: 10px 20px; border: none; border-radius: 30px; cursor: pointer; font-weight: bold; width: 100%; }
+        .user-info { background: #e8f5e9; border-radius: 12px; padding: 10px; margin-bottom: 15px; text-align: center; font-size: 0.85rem; }
+        .expiry-warning { color: #e67e22; font-size: 0.7rem; margin-top: 5px; }
+        .customer-form { background: white; border-radius: 16px; padding: 20px; margin-top: 15px; }
+        .customer-form input, .customer-form textarea { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ddd; border-radius: 12px; font-size: 0.9rem; }
+        .submit-order { background: #28a9e0; color: white; padding: 12px; width: 100%; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; margin-top: 12px; font-size: 0.9rem; }
+        .delivery-option { background: #f0f0f0; border-radius: 12px; padding: 12px; margin: 10px 0; }
+        .delivery-option label { display: block; margin: 8px 0; cursor: pointer; padding: 8px; border-radius: 10px; font-size: 0.85rem; }
+        .copy-message-box { background: #e8f5e9; border-radius: 16px; padding: 15px; margin-top: 15px; border: 2px solid #2d5a3b; }
+        .copy-message-box h3 { font-size: 1rem; margin-bottom: 10px; }
+        .message-text { background: white; padding: 12px; border-radius: 12px; font-family: monospace; font-size: 11px; white-space: pre-line; border: 1px solid #ddd; margin-bottom: 12px; max-height: 250px; overflow-y: auto; }
+        .copy-btn { background: #2d5a3b; color: white; border: none; padding: 10px; border-radius: 30px; cursor: pointer; font-weight: bold; width: 100%; }
+        .about-content { background: white; border-radius: 20px; padding: 20px; margin-top: 15px; line-height: 1.9; font-size: 0.9rem; text-align: justify; }
+        .about-content h2 { font-size: 1.3rem; margin-bottom: 15px; text-align: center; color: #2d5a3b; }
+        .about-content h3 { font-size: 1.1rem; margin: 15px 0 10px; color: #8b5e3c; }
+        .about-content p { margin-bottom: 12px; }
+        .about-content ul, .about-content ol { margin-right: 25px; margin-bottom: 12px; }
+        .about-content li { margin-bottom: 6px; }
+        .about-content .highlight { background: #e8f5e9; padding: 12px; border-radius: 16px; margin: 15px 0; text-align: center; }
+        .products-modal { display: none; position: fixed; top: 0; right: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1001; justify-content: center; align-items: center; }
+        .products-modal.show { display: flex; }
+        .modal-content { background: #f8f6f2; width: 95%; max-width: 500px; max-height: 80vh; overflow-y: auto; border-radius: 20px; padding: 15px; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .close-modal { background: #e74c3c; color: white; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+        .products-list { background: white; border-radius: 16px; overflow: hidden; }
+        .product-row { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #eee; flex-wrap: wrap; gap: 6px; font-size: 0.8rem; }
+        .order-link { background: #28a9e0; color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.7rem; border: none; cursor: pointer; }
+        
+        /* چرخدنده کاملاً نامرئی */
+        .secret-admin-btn { 
+            position: fixed; 
+            top: 10px; 
+            left: 10px; 
+            width: 1px; 
+            height: 1px; 
+            opacity: 0; 
+            cursor: pointer; 
+            z-index: 999; 
+            background: transparent;
+            pointer-events: auto;
+        }
+        
+        .modal { display: none; position: fixed; top: 0; right: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; justify-content: center; align-items: center; }
+        .modal.show { display: flex; }
+        .modal-box { background: white; width: 95%; max-width: 500px; max-height: 85vh; overflow-y: auto; border-radius: 20px; padding: 18px; }
+        .modal-box h3, .modal-box h4 { font-size: 1rem; margin-bottom: 12px; }
+        .modal-box input, .modal-box select { width: 100%; padding: 8px; margin: 6px 0; border-radius: 10px; border: 1px solid #ddd; font-size: 0.85rem; }
+        .modal-box button { background: #2d5a3b; color: white; padding: 10px; width: 100%; border: none; border-radius: 10px; margin-top: 8px; cursor: pointer; font-size: 0.85rem; }
+        .category-item { display: flex; justify-content: space-between; align-items: center; padding: 8px; border-bottom: 1px solid #eee; flex-wrap: wrap; gap: 6px; }
+        .product-manage-item { background: #f9f9f9; margin-bottom: 10px; padding: 10px; border-radius: 12px; font-size: 0.8rem; }
+        .order-item { background: #f9f9f9; border-radius: 12px; padding: 12px; margin-bottom: 12px; font-size: 0.75rem; }
+        .order-buttons { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+        .order-buttons button { width: auto; padding: 6px 12px; margin: 0; font-size: 0.7rem; }
+        .discount-input { display: flex; gap: 8px; margin-top: 8px; }
+        .discount-input input { flex: 2; margin: 0; }
+        .discount-input button { width: auto; margin: 0; padding: 6px 12px; }
+        .info-text { background: #e8f5e9; padding: 10px; border-radius: 12px; margin-bottom: 15px; font-size: 0.8rem; }
+        .admin-tabs { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
+        .admin-tab { background: #eee; padding: 6px 12px; border-radius: 20px; cursor: pointer; font-size: 0.8rem; }
+        .admin-tab.active { background: #2d5a3b; color: white; }
+        .admin-tab-content { display: none; }
+        .admin-tab-content.active { display: block; }
+        .shipping-input { background: #fff3e0; border-radius: 12px; padding: 10px; margin: 10px 0; }
+        hr { margin: 12px 0; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🍪 Candy.cake_cookie 🧁</h1>
+        <p>فروشگاه اینترنتی | تازه و طبیعی</p>
+    </div>
+
+    <div class="top-buttons">
+        <a href="#" id="pvLink" class="top-btn" target="_blank">📲 ارتباط با ما در ایتا</a>
+        <a href="#" id="channelLink" class="top-btn channel-btn" target="_blank">➕ عضویت در کانال ایتا</a>
+    </div>
+
+    <div id="categoriesPage" class="page">
+        <div id="categoriesGrid" class="categories-grid"></div>
+    </div>
+
+    <div id="searchPage" class="page">
+        <div class="search-box">
+            <input type="text" id="searchInput" class="search-input" placeholder="🔍 جستجوی محصول...">
+        </div>
+        <div id="searchResults" class="search-results"></div>
+    </div>
+
+    <div id="allproductsPage" class="page">
+        <div id="allProductsGrid" class="products-grid"></div>
+    </div>
+
+    <!-- about page with dynamic product list and storage guide -->
+    <div id="aboutPage" class="page active">
+        <div class="about-content" id="aboutContent"></div>
+    </div>
+
+    <div id="cartPage" class="page">
+        <div class="user-form" id="userFormSection">
+            <h3>👤 ابتدا نام خود را وارد کنید</h3>
+            <input type="text" id="userNameInput" placeholder="نام خود را وارد کنید">
+            <button onclick="loginUser()">ورود / بازیابی سبد خرید</button>
+            <div id="expiryMessage" class="expiry-warning"></div>
+        </div>
+        <div id="cartContent" style="display:none;">
+            <div class="user-info" id="userInfoDisplay"></div>
+            <div id="cartItems" class="cart-items"></div>
+            <div class="customer-form">
+                <h3>اطلاعات تکمیلی سفارش</h3>
+                <input type="text" id="customerName" placeholder="نام و نام خانوادگی">
+                <input type="tel" id="customerPhone" placeholder="شماره تماس">
+                <input type="text" id="customerEitaa" placeholder="آیدی ایتا (اختیاری)">
+                <textarea id="customerAddress" rows="2" placeholder="آدرس کامل"></textarea>
+                <div class="delivery-option">
+                    <h4>🚚 روش دریافت:</h4>
+                    <label><input type="radio" name="deliveryMethod" value="delivery" checked> 🚗 ارسال کنم برات</label>
+                    <label><input type="radio" name="deliveryMethod" value="pickup"> 🏠 خودت میای تحویل میگیری</label>
+                </div>
+                <button class="submit-order" onclick="generateOrderMessage()">📝 ثبت سفارش و ساخت متن</button>
+            </div>
+        </div>
+        <div id="copyMessageBox" class="copy-message-box" style="display:none;">
+            <h3>📋 متن سفارش خود را کپی کنید</h3>
+            <div class="message-text" id="orderMessageText"></div>
+            <button class="copy-btn" onclick="copyOrderMessage()">📋 کپی متن</button>
+        </div>
+    </div>
+</div>
+
+<div class="bottom-nav">
+    <div class="nav-item" data-page="about">🏠 درباره ما</div>
+    <div class="nav-item" data-page="categories">📁 دسته‌بندی</div>
+    <div class="nav-item" data-page="search">🔍 جستجو</div>
+    <div class="nav-item" data-page="allproducts">🍪 محصولات</div>
+    <div class="nav-item cart-icon" data-page="cart">🛒 سبد خرید <span class="cart-count" id="cartCount">0</span></div>
+</div>
+
+<div class="secret-admin-btn" onclick="showAdminPassword()"></div>
+
+<div id="passwordModal" class="modal">
+    <div class="modal-box" style="max-width:350px;">
+        <h3>🔐 پنل مدیریت</h3>
+        <input type="password" id="adminPassword" placeholder="رمز عبور">
+        <button onclick="checkAdminPassword()">ورود</button>
+        <button onclick="closePasswordModal()" style="background:#999;">انصراف</button>
+    </div>
+</div>
+
+<div id="adminPanel" class="modal">
+    <div class="modal-box">
+        <h3>⚙️ پنل مدیریت</h3>
+        <div class="admin-tabs">
+            <div class="admin-tab active" onclick="showAdminTab('orders')">📋 سفارشات</div>
+            <div class="admin-tab" onclick="showAdminTab('categories')">📂 دسته‌ها</div>
+            <div class="admin-tab" onclick="showAdminTab('products')">🍰 محصولات</div>
+            <div class="admin-tab" onclick="showAdminTab('settings')">⚙️ تنظیمات</div>
+        </div>
+        <div id="adminTabOrders" class="admin-tab-content active">
+            <button onclick="clearAllOrders()" style="background:#e74c3c; margin-bottom:12px;">🗑️ پاک کردن همه سفارشات</button>
+            <div id="ordersList"></div>
+        </div>
+        <div id="adminTabCategories" class="admin-tab-content">
+            <h4>مدیریت دسته‌ها</h4>
+            <div id="categoryManageList" style="max-height:200px; overflow-y:auto; border:1px solid #eee; border-radius:12px; padding:8px; margin:8px 0;"></div>
+            <div style="display:flex; gap:8px;"><input type="text" id="newCategoryName" placeholder="نام دسته جدید" style="flex:2;"><button onclick="addCategory()" style="width:auto;">➕ افزودن</button></div>
+        </div>
+        <div id="adminTabProducts" class="admin-tab-content">
+            <h4>مدیریت محصولات</h4>
+            <div id="productManageList" style="max-height:300px; overflow-y:auto; margin:8px 0;"></div>
+            <h4>➕ افزودن محصول</h4>
+            <input type="text" id="newProductName" placeholder="نام محصول">
+            <input type="text" id="newProductWeight" placeholder="وزن">
+            <input type="text" id="newProductPrice" placeholder="قیمت (تومان)">
+            <select id="newProductCategory"></select>
+            <button onclick="addProduct()">➕ افزودن محصول</button>
+        </div>
+        <div id="adminTabSettings" class="admin-tab-content">
+            <h4>تنظیمات</h4>
+            <input type="text" id="settingEitaaId" placeholder="آیدی ایتا">
+            <input type="text" id="settingChannelLink" placeholder="لینک کانال">
+            <input type="text" id="settingBankCard" placeholder="شماره کارت">
+            <input type="text" id="settingBankSheba" placeholder="شماره شبا">
+            <input type="text" id="settingAccountName" placeholder="نام صاحب حساب">
+            <input type="text" id="settingBankName" placeholder="نام بانک">
+            <input type="text" id="settingSupportPhone" placeholder="شماره پشتیبانی">
+            <input type="text" id="settingNewPassword" placeholder="رمز جدید (اختیاری)">
+            <button onclick="saveSettings()">💾 ذخیره</button>
+        </div>
+        <hr><button onclick="closeAdminPanel()" style="background:#999;">🔒 بستن</button>
+    </div>
+</div>
+
+<div id="productsModal" class="products-modal">
+    <div class="modal-content">
+        <div class="modal-header"><h2 id="modalCategoryTitle"></h2><button class="close-modal" onclick="closeProductsModal()">✖</button></div>
+        <div id="modalProductsList" class="products-list"></div>
+    </div>
+</div>
+
+<script>
+    let adminPassword = "Zohreh_rahi_Candy.cake_cookie";
+    let settings = {
+        eitaaId: "zohreh_rahi",
+        channelLink: "https://eitaa.com/joinchat/4134405211C9c117108c7",
+        bankCard: "۶۲۸۰۲۳۱۵۲۶۸۴۹۳۵۰",
+        bankSheba: "IR۳۴۰۱۴۰۰۴۰۰۰۰۷۱۰۱۱۸۷۶۴۲۶۹",
+        accountName: "زهره راهی",
+        bankName: "مسکن",
+        supportPhone: "۰۹۳۷۶۵۰۸۴۳۰"
+    };
+    let categories = ["پودر کیک", "پنکیک", "اسفنجی", "خمیر", "سایر"];
+    
+    // لیست محصولات بدون ایموجی اضافی
+    let products = [
+        { name: "پودر کیک خیس شکلاتی", weight: "830 گرم", price: 380000, category: "پودر کیک" },
+        { name: "پودر کیک شکلاتی", weight: "650 گرم", price: 240000, category: "پودر کیک" },
+        { name: "پودر کیک یزدی", weight: "550 گرم", price: 165000, category: "پودر کیک" },
+        { name: "پودر خمیر دونات", weight: "570 گرم", price: 115000, category: "خمیر" },
+        { name: "پودر کیک وانیلی", weight: "630 گرم", price: 135000, category: "پودر کیک" },
+        { name: "پودر کیک ردولوت", weight: "550 گرم", price: 135000, category: "پودر کیک" },
+        { name: "پودر کیک پرتقالی", weight: "450 گرم", price: 105000, category: "پودر کیک" },
+        { name: "پودر کیک نارگیلی", weight: "480 گرم", price: 185000, category: "پودر کیک" },
+        { name: "پودر پنکیک وانیلی", weight: "250 گرم", price: 55000, category: "پنکیک" },
+        { name: "پودر پنکیک شکلاتی", weight: "250 گرم", price: 90000, category: "پنکیک" },
+        { name: "پودر پنکیک موزی", weight: "250 گرم", price: 60000, category: "پنکیک" },
+        { name: "پودر پنکیک نسکافه‌ای", weight: "250 گرم", price: 75000, category: "پنکیک" },
+        { name: "پودر کیک هل و گلاب", weight: "285 گرم", price: 105000, category: "پودر کیک" },
+        { name: "پودر کیک هویج و گردو", weight: "440 گرم", price: 210000, category: "پودر کیک" },
+        { name: "پودر کیک هویج و گردو ب", weight: "380 گرم", price: 95000, category: "پودر کیک" },
+        { name: "پودر کاچی", weight: "400 گرم", price: 110000, category: "سایر" },
+        { name: "پودر کیک موزی", weight: "480 گرم", price: 200000, category: "پودر کیک" },
+        { name: "پودر کیک نسکافه‌ای", weight: "495 گرم", price: 200000, category: "پودر کیک" },
+        { name: "پودر کیک اسفنجی وانیلی", weight: "255 گرم", price: 55000, category: "اسفنجی" },
+        { name: "پودر کیک اسفنجی کاکائویی", weight: "265 گرم", price: 110000, category: "اسفنجی" },
+        { name: "پودر کیک اسفنجی نسکافه‌ای", weight: "270 گرم", price: 75000, category: "اسفنجی" },
+        { name: "پودر خمیر پیتزا", weight: "270 گرم", price: 55000, category: "خمیر" },
+        { name: "پودر خمیر پیتزا ایتالیایی", weight: "275 گرم", price: 75000, category: "خمیر" },
+        { name: "پودر کیک کرامبل", weight: "720 گرم", price: 125000, category: "پودر کیک" },
+        { name: "پودر کیک زبرا", weight: "640 گرم", price: 170000, category: "پودر کیک" }
+    ];
+
+    let orders = JSON.parse(localStorage.getItem("orders") || "[]");
+    let searchQuery = "";
+    let currentUser = null;
+    let userCarts = JSON.parse(localStorage.getItem("userCarts") || "{}");
+    let userCartExpiry = JSON.parse(localStorage.getItem("userCartExpiry") || "{}");
+
+    // ========== رندر داینامیک درباره ما ==========
+    function renderAboutPage() {
+        let container = document.getElementById("aboutContent");
+        if(!container) return;
+        
+        let productsListHtml = "<ul>";
+        products.forEach(p => {
+            productsListHtml += `<li>${p.name} - ${p.weight} - ${p.price.toLocaleString()} تومان</li>`;
+        });
+        productsListHtml += "</ul>";
+        
+        let html = `
+            <h2>🍪🍰 به فروشگاه Candy.cake_cookie خوش آمدید 🧁🍩</h2>
+            <p><strong>✨ اینجا فقط یه فروشگاه نیست، اینجا خونه‌ی دوم شماست! ✨</strong></p>
+            <p>فروشگاه <strong>Candy.cake_cookie</strong> با یه هدف ساده شروع به کار کرد: <strong>اینکه طعم واقعی و لذت‌بخش شیرینی‌ها و کیک‌های خونگی رو به سفره‌های شما بیاریم.</strong></p>
+            <div class="highlight"><p>🌸 <strong>ما محصولاتمون رو با دستورهای مخصوص و کاملاً سنتی اما بهداشتی تهیه می‌کنیم. هیچ ماده نگهدارنده، رنگ مصنوعی یا طعم‌دهنده شیمیایی توی محصولات ما راه نداره.</strong> 🌸</p></div>
+            
+            <h3>🍰 محصولات ما</h3>
+            ${productsListHtml}
+            
+            <h3>📦 راهنمای نگهداری محصولات</h3>
+            <p>برای حفظ کیفیت و تازگی محصولات، لطفاً نکات زیر رو رعایت کنید:</p>
+            <ul>
+                <li>✅ محصولات رو در <strong>محیط خشک و خنک</strong> (دمای ۱۵ تا ۲۵ درجه) نگهداری کنید.</li>
+                <li>✅ دور از <strong>نور مستقیم خورشید، رطوبت و گرما</strong> قرار بدید.</li>
+                <li>✅ بعد از هر بار استفاده، درب بسته‌بندی رو محکم ببندید.</li>
+                <li>✅ از نگهداری محصولات در کنار مواد شوینده، عطر و مواد بدبو خودداری کنید.</li>
+                <li>✅ محصولات ما به مدت <strong>۴ ماه</strong> در شرایط مناسب ماندگاری دارند.</li>
+                <li>✅ تاریخ تولید و انقضا روی همه بسته‌بندی‌ها درج شده. لطفاً قبل از مصرف بررسی کنید.</li>
+            </ul>
+            
+            <div class="highlight">
+                <p>💚 <strong>اطلاعات بانکی فروشگاه:</strong><br>🏦 بانک: مسکن<br>💳 شماره کارت: ${settings.bankCard}<br>💰 شماره شبا: ${settings.bankSheba}<br>👤 صاحب حساب: ${settings.accountName}</p>
+            </div>
+            <p style="text-align: center;"><strong>🍪 با عشق برای شما می‌پزیم ❤️</strong></p>
+        `;
+        container.innerHTML = html;
+    }
+
+    function resetToInitialState() {
+        currentUser = null;
+        document.getElementById("userFormSection").style.display = "block";
+        document.getElementById("cartContent").style.display = "none";
+        document.getElementById("copyMessageBox").style.display = "none";
+        document.getElementById("userNameInput").value = "";
+        document.getElementById("expiryMessage").innerHTML = "";
+        updateCartCount();
+    }
+    window.addEventListener("beforeunload", function() { resetToInitialState(); });
+    function saveUserCarts() { localStorage.setItem("userCarts", JSON.stringify(userCarts)); localStorage.setItem("userCartExpiry", JSON.stringify(userCartExpiry)); }
+    function loginUser() {
+        let userName = document.getElementById("userNameInput").value.trim();
+        if(!userName) { alert("لطفاً نام خود را وارد کنید"); return; }
+        currentUser = userName;
+        let expiryDate = userCartExpiry[userName];
+        let now = Date.now();
+        if(!expiryDate || expiryDate <= now) {
+            userCarts[userName] = [];
+            userCartExpiry[userName] = now + (7 * 24 * 60 * 60 * 1000);
+            saveUserCarts();
+            document.getElementById("expiryMessage").innerHTML = `✅ سبد خرید جدید ساخته شد. تا ۷ روز معتبر است.`;
+        } else {
+            let remainingDays = Math.ceil((expiryDate - now) / (24 * 60 * 60 * 1000));
+            document.getElementById("expiryMessage").innerHTML = `🟢 سبد خرید شما تا ${remainingDays} روز دیگر معتبر است.`;
+        }
+        document.getElementById("cartContent").style.display = "block";
+        document.getElementById("userInfoDisplay").innerHTML = `👋 خوش آمدید ${currentUser}`;
+        document.getElementById("userFormSection").style.display = "none";
+        renderCart();
+    }
+    function getCurrentCart() { if(!currentUser) return []; if(!userCarts[currentUser]) userCarts[currentUser] = []; return userCarts[currentUser]; }
+    function saveCurrentCart(cart) { if(!currentUser) return; userCarts[currentUser] = cart; saveUserCarts(); }
+    window.addToCart = function(product) {
+        if(!currentUser) { alert("لطفاً ابتدا نام خود را وارد کنید"); switchPage("cart"); return; }
+        let cart = getCurrentCart();
+        let existing = cart.find(item => item.name === product.name && item.weight === product.weight);
+        if(existing) existing.quantity++; else cart.push({ ...product, quantity: 1 });
+        saveCurrentCart(cart); renderCart(); updateCartCount(); alert(`✅ ${product.name} اضافه شد`);
+    };
+    window.updateQuantity = function(idx, delta) {
+        let cart = getCurrentCart();
+        let newQty = cart[idx].quantity + delta;
+        if(newQty <= 0) cart.splice(idx,1); else cart[idx].quantity = newQty;
+        saveCurrentCart(cart); renderCart(); updateCartCount();
+    };
+    window.removeItem = function(idx) { let cart = getCurrentCart(); cart.splice(idx,1); saveCurrentCart(cart); renderCart(); updateCartCount(); };
+    function updateCartCount() { let cart = getCurrentCart(); let totalItems = cart.reduce((s,i)=> s + i.quantity, 0); document.getElementById("cartCount").innerText = totalItems; }
+    function renderCart() {
+        let container = document.getElementById("cartItems");
+        if(!container) return;
+        let cart = getCurrentCart();
+        if(cart.length === 0) { container.innerHTML = `<div style="padding:30px;text-align:center;">🛒 سبد خرید خالی است</div>`; updateCartCount(); return; }
+        let total = 0, html = "";
+        cart.forEach((item, idx) => {
+            let itemTotal = item.price * item.quantity;
+            total += itemTotal;
+            html += `<div class="cart-item"><div class="cart-item-info"><div class="product-name">${item.name}</div><div class="product-weight">⚖️ ${item.weight}</div><div class="product-price">💰 ${item.price.toLocaleString()} تومان</div></div><div class="cart-item-controls"><button class="qty-btn" onclick="updateQuantity(${idx}, -1)">-</button><span class="item-qty">${item.quantity}</span><button class="qty-btn" onclick="updateQuantity(${idx}, 1)">+</button><span class="item-total">${itemTotal.toLocaleString()} تومان</span><button class="remove-item" onclick="removeItem(${idx})">حذف</button></div></div>`;
+        });
+        html += `<div class="cart-total">💰 مجموع کل: ${total.toLocaleString()} تومان</div>`;
+        container.innerHTML = html;
+        window.currentTotal = total;
+        updateCartCount();
+    }
+    function renderAllProductsPage() {
+        let container = document.getElementById("allProductsGrid");
+        if(!container) return;
+        let html = "";
+        products.forEach((p, idx) => {
+            html += `<div class="product-card"><div class="product-name">${p.name}</div><div class="product-weight">⚖️ ${p.weight}</div><div class="product-price">💰 ${p.price.toLocaleString()} تومان</div><button class="add-to-cart" onclick="addToCart(products[${idx}])">➕ افزودن به سبد</button></div>`;
+        });
+        container.innerHTML = html;
+    }
+    function renderCategoriesPage() {
+        let container = document.getElementById("categoriesGrid");
+        if(!container) return;
+        let html = "";
+        categories.forEach(cat => { html += `<div class="category-card" onclick="showCategoryProducts('${cat}')"><h3>📁 ${cat}</h3></div>`; });
+        container.innerHTML = html;
+    }
+    window.showCategoryProducts = function(cat) {
+        let catProducts = products.filter(p => p.category === cat);
+        document.getElementById("modalCategoryTitle").innerHTML = `🍰 ${cat}`;
+        let container = document.getElementById("modalProductsList");
+        if(catProducts.length === 0) container.innerHTML = `<div style="padding:20px;text-align:center;">محصولی موجود نیست</div>`;
+        else {
+            let html = "";
+            catProducts.forEach(p => {
+                html += `<div class="product-row"><div class="product-name">${p.name}</div><div class="product-weight">⚖️ ${p.weight}</div><div class="product-price">💰 ${p.price.toLocaleString()} تومان</div><button onclick="addToCart(products.find(prod => prod.name === '${p.name}' && prod.weight === '${p.weight}'))" class="order-link">➕ افزودن</button></div>`;
+            });
+            container.innerHTML = html;
+        }
+        document.getElementById("productsModal").classList.add("show");
+    };
+    window.closeProductsModal = function() { document.getElementById("productsModal").classList.remove("show"); };
+    function renderSearchResults(query) {
+        let container = document.getElementById("searchResults");
+        if(!container) return;
+        if(!query.trim()) { container.innerHTML = `<div style="padding:30px;text-align:center;">🔍 جستجو کنید</div>`; return; }
+        let filtered = products.filter(p => p.name.includes(query));
+        if(filtered.length === 0) { container.innerHTML = `<div style="padding:30px;text-align:center;">😔 محصولی یافت نشد</div>`; return; }
+        let html = "";
+        filtered.forEach(p => {
+            html += `<div class="product-row"><div class="product-name">${p.name}</div><div class="product-weight">⚖️ ${p.weight}</div><div class="product-price">💰 ${p.price.toLocaleString()} تومان</div><button onclick="addToCart(products.find(prod => prod.name === '${p.name}' && prod.weight === '${p.weight}'))" class="order-link">➕ افزودن</button></div>`;
+        });
+        container.innerHTML = html;
+    }
+    window.generateOrderMessage = function() {
+        if(!currentUser) { alert("لطفاً نام خود را وارد کنید"); return; }
+        let name = document.getElementById("customerName").value.trim();
+        let phone = document.getElementById("customerPhone").value.trim();
+        let eitaaId = document.getElementById("customerEitaa").value.trim();
+        let address = document.getElementById("customerAddress").value.trim();
+        let deliveryMethod = document.querySelector('input[name="deliveryMethod"]:checked').value;
+        let deliveryText = deliveryMethod === "delivery" ? "🚗 ارسال کنم برات" : "🏠 خودت میای تحویل میگیری";
+        if(!name || !phone || !address) { alert("❌ لطفاً نام، تلفن و آدرس را کامل وارد کنید"); return; }
+        let cart = getCurrentCart();
+        if(cart.length === 0) { alert("❌ سبد خرید خالی است"); return; }
+        let total = window.currentTotal || 0;
+        let orderId = Date.now();
+        let productsList = "";
+        cart.forEach(item => { productsList += `\n• ${item.name} (${item.weight}) - تعداد: ${item.quantity} - ${(item.price * item.quantity).toLocaleString()} تومان`; });
+        let eitaaText = eitaaId ? `🆔 ایتا من: ${eitaaId}` : `🆔 ایتا من: ${phone}`;
+        let message = `سلام\nاین ها رو خریدم \nلطفاً برید تایید کنید\n\n🆔 شماره سفارش: ${orderId}\n👤 نام: ${name}\n📞 تلفن: ${phone}\n📍 آدرس: ${address}\n\n📦 محصولات:${productsList}\n\n💰 مبلغ کل: ${total.toLocaleString()} تومان\n\n🚚 روش دریافت: ${deliveryText}\n\n${eitaaText}`;
+        document.getElementById("orderMessageText").innerText = message;
+        document.getElementById("copyMessageBox").style.display = "block";
+        orders.push({ id: orderId, name, phone, eitaaId, address, deliveryMethod, deliveryText, products: [...cart], total, status: "pending", discount: 0, finalPrice: total, shippingCost: null });
+        localStorage.setItem("orders", JSON.stringify(orders));
+        userCarts[currentUser] = [];
+        saveUserCarts();
+        renderCart();
+        document.getElementById("customerName").value = "";
+        document.getElementById("customerPhone").value = "";
+        document.getElementById("customerEitaa").value = "";
+        document.getElementById("customerAddress").value = "";
+        document.getElementById("copyMessageBox").scrollIntoView({ behavior: "smooth" });
+        alert("✅ متن سفارش ساخته شد. روی دکمه کپی کلیک کنید.");
+        resetToInitialState();
+    };
+    window.copyOrderMessage = function() {
+        let text = document.getElementById("orderMessageText").innerText;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => alert("✅ متن کپی شد!")).catch(() => fallbackCopy(text));
+        } else { fallbackCopy(text); }
+    };
+    function fallbackCopy(text) { let ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); alert("✅ متن کپی شد!"); } catch(e) { alert("❌ کپی نشد. دستی کپی کنید."); } document.body.removeChild(ta); }
+    
+    function loadSettings() { let s = localStorage.getItem("shop_settings"); if(s) settings = JSON.parse(s); updateTopButtons(); }
+    function saveSettingsToLocal() { localStorage.setItem("shop_settings", JSON.stringify(settings)); updateTopButtons(); alert("تنظیمات ذخیره شد"); }
+    function updateTopButtons() { document.getElementById("pvLink").href = `https://eitaa.com/${settings.eitaaId}`; document.getElementById("channelLink").href = settings.channelLink; }
+    window.saveSettings = function() {
+        settings.eitaaId = document.getElementById("settingEitaaId").value;
+        settings.channelLink = document.getElementById("settingChannelLink").value;
+        settings.bankCard = document.getElementById("settingBankCard").value;
+        settings.bankSheba = document.getElementById("settingBankSheba").value;
+        settings.accountName = document.getElementById("settingAccountName").value;
+        settings.bankName = document.getElementById("settingBankName").value;
+        settings.supportPhone = document.getElementById("settingSupportPhone").value;
+        let np = document.getElementById("settingNewPassword").value.trim();
+        if(np) { adminPassword = np; localStorage.setItem("admin_password", adminPassword); }
+        saveSettingsToLocal();
+    };
+    function loadAdminPassword() { let p = localStorage.getItem("admin_password"); if(p) adminPassword = p; }
+    function saveCategories() { localStorage.setItem("shop_categories", JSON.stringify(categories)); }
+    function saveProducts() { localStorage.setItem("shop_products", JSON.stringify(products)); }
+    function loadCategories() { let c = localStorage.getItem("shop_categories"); if(c) categories = JSON.parse(c); }
+    function loadProducts() { let p = localStorage.getItem("shop_products"); if(p) products = JSON.parse(p); }
+    
+    function switchPage(pageName) {
+        document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+        document.getElementById(`${pageName}Page`).classList.add("active");
+        document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+        let target = Array.from(document.querySelectorAll(".nav-item")).find(n => n.getAttribute("data-page") === pageName);
+        if(target) target.classList.add("active");
+        if(pageName === "cart") { 
+            if(!currentUser) { document.getElementById("cartContent").style.display = "none"; document.getElementById("userFormSection").style.display = "block"; } 
+            else { document.getElementById("cartContent").style.display = "block"; document.getElementById("userFormSection").style.display = "none"; renderCart(); }
+        }
+        if(pageName === "search") renderSearchResults(document.getElementById("searchInput")?.value || "");
+        if(pageName === "allproducts") renderAllProductsPage();
+        if(pageName === "categories") renderCategoriesPage();
+        if(pageName === "about") renderAboutPage();
+    }
+    document.getElementById("searchInput").addEventListener("input", (e) => { renderSearchResults(e.target.value); });
+    function showAdminPassword() { document.getElementById("passwordModal").classList.add("show"); }
+    function closePasswordModal() { document.getElementById("passwordModal").classList.remove("show"); document.getElementById("adminPassword").value = ""; }
+    function checkAdminPassword() {
+        if(document.getElementById("adminPassword").value === adminPassword) {
+            closePasswordModal(); showAdminTab('orders'); document.getElementById("adminPanel").classList.add("show");
+        } else alert("رمز اشتباه است");
+    }
+    function closeAdminPanel() { document.getElementById("adminPanel").classList.remove("show"); }
+    
+    function renderOrdersPanel() {
+        let container = document.getElementById("ordersList");
+        if(!container) return;
+        if(orders.length === 0) { container.innerHTML = `<div style="padding:20px;text-align:center;">هیچ سفارشی نیست</div>`; return; }
+        let html = "";
+        orders.forEach((order, idx) => {
+            html += `<div class="order-item"><div><strong>🆔 شماره:</strong> ${order.id}</div><div><strong>👤 نام:</strong> ${order.name}</div><div><strong>📞 تلفن:</strong> ${order.phone}</div>${order.eitaaId ? `<div><strong>🆔 ایتا:</strong> ${order.eitaaId}</div>` : ''}<div><strong>📍 آدرس:</strong> ${order.address}</div><div><strong>🚚 روش:</strong> ${order.deliveryText}</div><div><strong>📦 محصولات:</strong><br>${order.products.map(p => `• ${p.name} - ${p.quantity} عدد - ${(p.price * p.quantity).toLocaleString()} تومان`).join("<br>")}</div><div><strong>💰 مبلغ کل:</strong> ${order.total.toLocaleString()} تومان</div>`;
+            if(order.deliveryMethod === "delivery") {
+                html += `<div class="shipping-input"><label>🚚 هزینه ارسال:</label><input type="number" id="shipping_${idx}" placeholder="تومان" value="${order.shippingCost || 0}"><button onclick="setShipping(${idx})" style="width:auto;">✅ ثبت</button></div>`;
+            } else { html += `<div><strong>🚚 هزینه ارسال:</strong> رایگان</div>`; }
+            html += `${order.discount > 0 ? `<div><strong>🎁 تخفیف:</strong> ${order.discount.toLocaleString()} تومان</div>` : ''}<div><strong>📌 وضعیت:</strong> ${order.status === "pending" ? "⏳ در انتظار تأیید" : "✅ تأیید"}</div>`;
+            if(order.status === "pending") {
+                html += `<div class="discount-input"><input type="number" id="discount_${idx}" placeholder="تخفیف" value="0"><button onclick="applyDiscount(${idx})">🎁 اعمال</button></div><div class="order-buttons"><button onclick="approveOrder(${idx})" style="background:#27ae60;">✅ تأیید و کپی متن</button></div>`;
+            }
+            html += `</div>`;
+        });
+        container.innerHTML = html;
+    }
+    window.setShipping = function(idx) {
+        let shipping = parseInt(document.getElementById(`shipping_${idx}`).value) || 0;
+        orders[idx].shippingCost = shipping;
+        orders[idx].finalPrice = orders[idx].total + shipping - (orders[idx].discount || 0);
+        localStorage.setItem("orders", JSON.stringify(orders));
+        renderOrdersPanel();
+        alert(`✅ هزینه ارسال ${shipping.toLocaleString()} تومان ثبت شد`);
+    };
+    window.applyDiscount = function(idx) {
+        let discount = parseInt(document.getElementById(`discount_${idx}`).value) || 0;
+        let order = orders[idx];
+        let shipping = order.shippingCost || 0;
+        if(discount > order.total + shipping) { alert("تخفیف بیشتر از کل است"); return; }
+        order.discount = discount;
+        order.finalPrice = order.total + shipping - discount;
+        localStorage.setItem("orders", JSON.stringify(orders));
+        renderOrdersPanel();
+        alert(`✅ تخفیف ${discount.toLocaleString()} تومان اعمال شد`);
+    };
+    window.approveOrder = function(idx) {
+        let order = orders[idx];
+        if(order.deliveryMethod === "delivery" && order.shippingCost === null) { alert("❌ لطفاً هزینه ارسال را وارد کنید"); return; }
+        order.status = "approved";
+        localStorage.setItem("orders", JSON.stringify(orders));
+        renderOrdersPanel();
+        let shipping = order.shippingCost || 0;
+        let finalPrice = (order.total + shipping) - (order.discount || 0);
+        let shippingText = order.deliveryMethod === "delivery" ? `\n🚚 هزینه ارسال: ${shipping.toLocaleString()} تومان` : `\n🚚 هزینه ارسال: رایگان`;
+        let discountText = order.discount > 0 ? `\n🎁 تخفیف: ${order.discount.toLocaleString()} تومان` : '';
+        let message = `✅ سفارش شما تأیید شد!\n─────────────────\n🆔 شماره: ${order.id}\n👤 نام: ${order.name}\n─────────────────\n💰 مبلغ محصولات: ${order.total.toLocaleString()} تومان${shippingText}${discountText}\n💰 مبلغ قابل پرداخت: ${finalPrice.toLocaleString()} تومان\n─────────────────\n💳 شماره کارت: ${settings.bankCard}\n🏦 بانک: ${settings.bankName}\n👤 صاحب حساب: ${settings.accountName}\n💳 شبا: ${settings.bankSheba}\n─────────────────\n📞 پس از واریز، رسید را به ${settings.supportPhone} بفرستید.\n🙏 ممنون`;
+        let temp = document.createElement("textarea");
+        temp.value = message;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+        alert("✅ متن تأیید کپی شد!");
+    };
+    window.clearAllOrders = function() { if(confirm("⚠️ حذف همه سفارشات؟")) { orders = []; localStorage.setItem("orders", JSON.stringify(orders)); renderOrdersPanel(); alert("✅ حذف شدند"); } };
+    function renderCategoryManage() {
+        let container = document.getElementById("categoryManageList");
+        if(!container) return;
+        let html = "";
+        categories.forEach(cat => { html += `<div class="category-item"><span>📁 ${cat}</span><div><button onclick="editCategory('${cat}')" style="background:#3498db; width:auto;">✏️ ویرایش</button><button onclick="deleteCategory('${cat}')" style="background:#e74c3c; width:auto;">🗑️ حذف</button></div></div>`; });
+        container.innerHTML = html;
+    }
+    window.editCategory = function(oldName) {
+        let newName = prompt("نام جدید:", oldName);
+        if(newName && newName !== oldName && !categories.includes(newName)) {
+            products.forEach(p => { if(p.category === oldName) p.category = newName; });
+            categories[categories.indexOf(oldName)] = newName;
+            saveCategories(); saveProducts(); renderCategoryManage(); updateCategorySelects(); renderCategoriesPage(); renderAllProductsPage(); renderAboutPage();
+            alert("دسته ویرایش شد");
+        }
+    };
+    window.addCategory = function() {
+        let newCat = document.getElementById("newCategoryName").value.trim();
+        if(newCat && !categories.includes(newCat)) { categories.push(newCat); saveCategories(); renderCategoryManage(); updateCategorySelects(); renderCategoriesPage(); document.getElementById("newCategoryName").value = ""; alert("دسته اضافه شد"); }
+        else alert("تکراری یا خالی");
+    };
+    window.deleteCategory = function(catName) {
+        if(confirm(`حذف دسته ${catName} و محصولات آن؟`)) {
+            categories = categories.filter(c => c !== catName);
+            products = products.filter(p => p.category !== catName);
+            saveCategories(); saveProducts(); renderCategoryManage(); renderProductManage(); updateCategorySelects(); renderCategoriesPage(); renderAllProductsPage(); renderAboutPage();
+            alert("دسته حذف شد");
+        }
+    };
+    function renderProductManage() {
+        let container = document.getElementById("productManageList");
+        if(!container) return;
+        let html = "";
+        products.forEach((p, idx) => {
+            html += `<div class="product-manage-item"><div><strong>${p.name}</strong><br>⚖️ ${p.weight} | 💰 ${p.price.toLocaleString()} تومان<br>📁 ${p.category}</div><div><button onclick="editProduct(${idx})" style="background:#3498db; width:auto;">✏️ ویرایش</button><button onclick="deleteProduct(${idx})" style="background:#e74c3c; width:auto;">🗑️ حذف</button></div></div>`;
+        });
+        container.innerHTML = html;
+    }
+    window.editProduct = function(idx) {
+        let p = products[idx];
+        let n = prompt("نام جدید:", p.name), w = prompt("وزن جدید:", p.weight), pr = parseInt(prompt("قیمت جدید:", p.price)), c = prompt(`دسته جدید (${categories.join(", ")}):`, p.category);
+        if(n) p.name = n; if(w) p.weight = w; if(!isNaN(pr)) p.price = pr; if(c && categories.includes(c)) p.category = c;
+        saveProducts(); renderProductManage(); renderAllProductsPage(); renderAboutPage();
+        alert("محصول ویرایش شد");
+    };
+    window.deleteProduct = function(idx) { if(confirm(`حذف ${products[idx].name}؟`)) { products.splice(idx,1); saveProducts(); renderProductManage(); renderAllProductsPage(); renderAboutPage(); alert("محصول حذف شد"); } };
+    window.addProduct = function() {
+        let n = document.getElementById("newProductName").value.trim(), w = document.getElementById("newProductWeight").value.trim(), p = parseInt(document.getElementById("newProductPrice").value) || 0, c = document.getElementById("newProductCategory").value;
+        if(!n) { alert("نام محصول الزامی"); return; }
+        products.push({ name: n, weight: w || "متغیر", price: p, category: c });
+        saveProducts(); renderProductManage(); renderAllProductsPage(); renderAboutPage();
+        document.getElementById("newProductName").value = ""; document.getElementById("newProductWeight").value = ""; document.getElementById("newProductPrice").value = "";
+        alert("محصول اضافه شد");
+    };
+    function updateCategorySelects() { let s = document.getElementById("newProductCategory"); if(s) s.innerHTML = categories.map(c => `<option value="${c}">${c}</option>`).join(""); }
+    function showAdminTab(tabName) {
+        document.querySelectorAll(".admin-tab").forEach(t => t.classList.remove("active"));
+        document.querySelectorAll(".admin-tab-content").forEach(c => c.classList.remove("active"));
+        if(tabName === "orders") { document.querySelectorAll(".admin-tab")[0].classList.add("active"); document.getElementById("adminTabOrders").classList.add("active"); renderOrdersPanel(); }
+        else if(tabName === "categories") { document.querySelectorAll(".admin-tab")[1].classList.add("active"); document.getElementById("adminTabCategories").classList.add("active"); renderCategoryManage(); }
+        else if(tabName === "products") { document.querySelectorAll(".admin-tab")[2].classList.add("active"); document.getElementById("adminTabProducts").classList.add("active"); renderProductManage(); updateCategorySelects(); }
+        else if(tabName === "settings") { document.querySelectorAll(".admin-tab")[3].classList.add("active"); document.getElementById("adminTabSettings").classList.add("active"); 
+            document.getElementById("settingEitaaId").value = settings.eitaaId; document.getElementById("settingChannelLink").value = settings.channelLink;
+            document.getElementById("settingBankCard").value = settings.bankCard; document.getElementById("settingBankSheba").value = settings.bankSheba;
+            document.getElementById("settingAccountName").value = settings.accountName; document.getElementById("settingBankName").value = settings.bankName;
+            document.getElementById("settingSupportPhone").value = settings.supportPhone;
+        }
+    }
+    document.querySelectorAll(".nav-item").forEach(i => i.addEventListener("click", () => switchPage(i.getAttribute("data-page"))));
+    document.getElementById("productsModal").addEventListener("click", (e) => { if(e.target === document.getElementById("productsModal")) closeProductsModal(); });
+    loadAdminPassword(); loadSettings(); loadCategories(); loadProducts(); updateTopButtons(); renderCategoriesPage(); renderAllProductsPage(); renderAboutPage(); updateCartCount(); switchPage("about");
+</script>
+</body>
+</html>
